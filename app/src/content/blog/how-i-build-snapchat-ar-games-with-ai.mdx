@@ -1,0 +1,40 @@
+---
+title: "How I Build Snapchat AR Games with AI"
+description: "Inside my rapid EasyLens CLI + recipe validation pipeline for going from idea to blink-controlled Snapchat AR games in hours."
+pubDate: 2026-12-03
+category: "AR Engineering"
+readTime: "5 min read"
+featured: true
+tags: ["easylens-cli", "ar-games", "recipes", "ai-workflow"]
+---
+
+import Callout from '../../components/mdx/Callout.astro';
+import ShowcaseFrame from '../../components/mdx/ShowcaseFrame.astro';
+
+Building camera-driven AR games used to mean spending days wiring boilerplate scene graphs before testing a single blink trigger on a real phone. With the **EasyLens CLI** and a structured recipe workflow, I can iterate on controller logic, validate assets online, and push builds directly to Snapchat on my device.
+
+<Callout type="snap" title="Core Rule: Camera vs. Web Lens">
+  Every experience that reads the live camera feed, face landmarks, or eye-blink triggers lives inside a recipe-based Camera Lens (`03-ar-game-lenses/`). Non-camera arcade experiences run as static Web Lenses (`04-game-lenses/`).
+</Callout>
+
+## 1. Designing Around Real Camera Inputs
+
+Great Snapchat AR games feel effortless within the first two seconds. Instead of cluttered HUDs, I anchor mechanics directly to natural gestures:
+
+- **Blink triggers** for one-tap arcade timing (`Blink Dodge AR`).
+- **Head pitch & yaw** for steering lane runners.
+- **Mouth open** or **eyebrow raise** events for burst abilities and combos.
+
+<ShowcaseFrame
+  label="Recipe → Online Validation → Device Push Loop"
+  caption="Every recipe change passes easylens recipe validate --online before hitting the cloud builder."
+  accent="#FFFC00"
+/>
+
+## 2. Deterministic Validation Before Building
+
+Before starting a cloud build, running `easylens recipe validate recipe.json --online` catches mismatched block property types or missing collection asset references early. Combined with `node --check controller.js`, runtime startup errors are eliminated before a build ever reaches the phone.
+
+<Callout type="tip" title="Master Catalog Sync">
+  Every build status change—from `draft` to `testing` to `published`—is logged automatically in the root `lenses.json`, keeping this portfolio synchronized with my actual Lens library.
+</Callout>

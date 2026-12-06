@@ -1,0 +1,36 @@
+---
+title: "Behind the Scenes of My First Web Lens"
+description: "How I engineered a 60fps Canvas game under 8 MB with @snap/web-lens-api leaderboards, safe-area HUDs, and instant browser play."
+pubDate: 2026-12-05
+category: "Web Lenses"
+readTime: "4 min read"
+featured: true
+tags: ["web-lens", "canvas", "leaderboards", "vite"]
+---
+
+import Callout from '../../components/mdx/Callout.astro';
+import ShowcaseFrame from '../../components/mdx/ShowcaseFrame.astro';
+
+Snapchat **Web Lenses** unlock something magical: full HTML5 Canvas and WebGL games that launch inside Snapchat without needing a camera feed—and run just as smoothly inside a mobile browser viewport on this portfolio.
+
+<Callout type="note" title="The 8 MB Offline Rule">
+  Every asset, script, stylesheet, and audio clip in a Web Lens must live inside the compiled ZIP with `index.html` at the root and zero external CDN requests.
+</Callout>
+
+## 1. Respecting Snapchat Safe Areas & Carousel UI
+
+In full-screen play, Snapchat overlays its close button in the top-left `64 × 64` CSS pixel corner. Placing score pills on the right edge and keeping interactive tap targets safely inside the middle arena ensures zero accidental exits during fast reflex runs.
+
+<ShowcaseFrame
+  label="Vite Build → Unbundled snap-api.js → 10 KB Production ZIP"
+  caption="Neon Pulse Tap compiles to just 0.010 MB including the unbundled @snap/web-lens-api bridge."
+  accent="#38BDF8"
+/>
+
+## 2. Leaderboards & Persistent Best Scores
+
+Integrating `@snap/web-lens-api` lets the game call `snapchat.leaderboards.submitScore({ score })` as soon as a 20-second run ends, while storing personal high scores via `snapchat.storage` instead of `localStorage`.
+
+<Callout type="snap" title="Try It Live">
+  Head over to the Game Lenses page and click **Play Now** on Neon Pulse Tap to test the exact production build directly in your browser.
+</Callout>

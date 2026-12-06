@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryHeader from '../components/CategoryHeader.astro';
+import LensExplorer from '../components/LensExplorer';
+import { CATEGORY_META, getLensesByCategory } from '../lib/lenses';
+
+const meta = CATEGORY_META['game-lenses'];
+const lenses = getLensesByCategory('game-lenses');
+---
+
+<BaseLayout
+  title={`${meta.label} — SnapCraft AR`}
+  description={meta.description}
+>
+  <CategoryHeader meta={meta} count={lenses.length} />
+
+  <section class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+    <div class="mb-8 rounded-2xl border border-[#FFFC00]/25 bg-[#141416] p-4 sm:p-5">
+      <p class="text-xs leading-relaxed text-zinc-300 sm:text-sm">
+        <span class="font-bold text-[#FFFC00]">Instant Browser Arcade:</span>{' '}
+        Click <strong>Play Now</strong> on any playable Web Lens to launch its live production build inside a 9:16 mobile viewport, or launch on Snapchat to compete on global Leaderboards.
+      </p>
+    </div>
+
+    <LensExplorer
+      client:load
+      lenses={lenses}
+      enableTagFilter={true}
+      showPlayablePlayer={true}
+      highlightLeaderboard={true}
+      emptyMessage="No Game Lenses logged in lenses.json yet."
+    />
+  </section>
+</BaseLayout>

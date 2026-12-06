@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryHeader from '../components/CategoryHeader.astro';
+import LensExplorer from '../components/LensExplorer';
+import { CATEGORY_META, getLensesByCategory } from '../lib/lenses';
+
+const meta = CATEGORY_META['ar-track-lenses'];
+const lenses = getLensesByCategory('ar-track-lenses');
+const trackingHighlights = ['Face Mesh', 'Hand Tracking', 'Gyro & World'];
+---
+
+<BaseLayout
+  title={`${meta.label} — SnapCraft AR`}
+  description={meta.description}
+>
+  <CategoryHeader meta={meta} count={lenses.length} />
+
+  <section class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+    <div class="mb-8 flex flex-wrap items-center gap-2.5">
+      <span class="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+        Tracking Capabilities:
+      </span>
+      {
+        trackingHighlights.map((cap) => (
+          <span class="rounded-full border border-sky-400/25 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300">
+            {cap}
+          </span>
+        ))
+      }
+    </div>
+
+    <LensExplorer
+      client:load
+      lenses={lenses}
+      enableTagFilter={true}
+      emptyMessage="No AR Track Lenses logged in lenses.json yet."
+    />
+  </section>
+</BaseLayout>

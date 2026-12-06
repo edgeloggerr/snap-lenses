@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryHeader from '../components/CategoryHeader.astro';
+import LensExplorer from '../components/LensExplorer';
+import { CATEGORY_META, getLensesByCategory } from '../lib/lenses';
+
+const meta = CATEGORY_META['filter-lenses'];
+const lenses = getLensesByCategory('filter-lenses');
+---
+
+<BaseLayout
+  title={`${meta.label} — SnapCraft AR`}
+  description={meta.description}
+>
+  <CategoryHeader meta={meta} count={lenses.length} />
+
+  <section class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+    <LensExplorer
+      client:load
+      lenses={lenses}
+      enableTagFilter={true}
+      emptyMessage="No Filter Lenses logged in lenses.json yet."
+    />
+  </section>
+</BaseLayout>

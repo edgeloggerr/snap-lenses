@@ -1,0 +1,7 @@
+Project: Neon Pulse Tap
+Category: 04-game-lenses
+Status: published
+Notes:
+- Built from 00-templates/web-game-starter/
+- 20-second reflex target-tapper Web Lens game with @snap/web-lens-api leaderboard & persistent best score
+- Synced to app/public/games/neon-pulse-tap/ via node scripts/sync-game.mjs neon-pulse-tap

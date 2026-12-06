@@ -1,0 +1,28 @@
+---
+interface Props {
+  type?: 'snap' | 'tip' | 'note';
+  title?: string;
+}
+
+const { type = 'snap', title } = Astro.props;
+
+const palette = {
+  snap: 'border-[#FFFC00]/35 bg-[#FFFC00]/10 text-[#FFFC00]',
+  tip: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300',
+  note: 'border-sky-400/35 bg-sky-400/10 text-sky-300',
+}[type];
+---
+
+<aside
+  data-reveal
+  class={`my-8 rounded-2xl border p-5 sm:p-6 transition-transform duration-500 hover:-translate-y-0.5 ${palette}`}
+>
+  {title && (
+    <p class="mb-2 font-display text-sm font-bold tracking-wide uppercase">
+      {title}
+    </p>
+  )}
+  <div class="text-sm leading-relaxed text-zinc-200 [&>p]:m-0">
+    <slot />
+  </div>
+</aside>

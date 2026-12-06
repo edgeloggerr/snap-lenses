@@ -1,0 +1,35 @@
+---
+interface Props {
+  label: string;
+  caption?: string;
+  accent?: string;
+}
+
+const { label, caption, accent = '#FFFC00' } = Astro.props;
+---
+
+<figure
+  data-reveal
+  class="my-10 overflow-hidden rounded-3xl border border-white/10 bg-[#141416] p-6 sm:p-8"
+>
+  <div
+    class="relative flex min-h-44 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0B] p-6 text-center"
+  >
+    <div
+      class="pointer-events-none absolute -top-16 h-40 w-40 rounded-full opacity-25 blur-3xl"
+      style={`background: ${accent};`}
+      aria-hidden="true"
+    />
+    <span class="relative rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold tracking-widest text-zinc-300 uppercase">
+      Studio Pipeline Visual
+    </span>
+    <p class="relative mt-3 font-display text-lg font-bold text-white sm:text-xl">
+      {label}
+    </p>
+  </div>
+  {caption && (
+    <figcaption class="mt-4 text-center text-xs leading-relaxed text-zinc-400">
+      {caption}
+    </figcaption>
+  )}
+</figure>

@@ -1,4 +1,4 @@
-﻿---
+---
 name: easylens
 description: Build, inspect, publish, and push Snapchat camera and Web Lenses with the `easylens` CLI. Use when the user asks to create/build/iterate-on/publish a lens or effect, wants to browse lens blocks, generators, or asset collections, or wants a lens pushed to their phone.
 ---

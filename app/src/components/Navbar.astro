@@ -1,0 +1,90 @@
+---
+import {
+  Home,
+  Sparkles,
+  ScanFace,
+  Gamepad2,
+  Joystick,
+  BookOpen,
+  Ghost,
+} from 'lucide-react';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { label: 'Home', mobileLabel: 'Home', href: '/', icon: 'home' },
+  { label: 'Filter Lenses', mobileLabel: 'Filters', href: '/filter-lenses', icon: 'filters' },
+  { label: 'AR Track', mobileLabel: 'Track', href: '/ar-track-lenses', icon: 'track' },
+  { label: 'AR Games', mobileLabel: 'AR Game', href: '/ar-game-lenses', icon: 'argame' },
+  { label: 'Games', mobileLabel: 'Games', href: '/game-lenses', icon: 'games' },
+  { label: 'Blog', mobileLabel: 'Blog', href: '/blog', icon: 'blog' },
+] as const;
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') return path === '/';
+  return path.startsWith(href);
+}
+---
+
+<header class="pointer-events-none fixed inset-x-0 bottom-4 z-50 px-3 md:top-5 md:bottom-auto md:px-6">
+  <nav
+    aria-label="Primary Navigation"
+    class="pointer-events-auto glass-panel mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-2xl px-2 py-2 shadow-2xl shadow-black/50 md:rounded-full md:px-4 md:py-2"
+  >
+    <a
+      href="/"
+      class="hidden items-center gap-2.5 rounded-full pl-1 pr-3 py-1 transition-opacity hover:opacity-90 md:inline-flex"
+    >
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFC00] text-[#0A0A0B]">
+        <Ghost className="h-4 w-4 stroke-[2.4]" />
+      </span>
+      <span class="font-display text-sm font-extrabold tracking-tight text-white">
+        SnapCraft
+      </span>
+    </a>
+
+    <ul class="grid w-full grid-cols-6 items-center gap-1 md:flex md:w-auto md:gap-1.5">
+      {
+        navItems.map((item) => {
+          const active = isActive(item.href, currentPath);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-semibold transition-all duration-300 md:flex-row md:gap-1.5 md:rounded-full md:px-3.5 md:py-2 md:text-xs',
+                  active
+                    ? 'bg-[#FFFC00] text-[#0A0A0B] shadow-sm'
+                    : 'text-zinc-300 hover:bg-white/10 hover:text-white',
+                ]}
+              >
+                <span class="md:hidden">
+                  {item.icon === 'home' && <Home className="h-4 w-4" />}
+                  {item.icon === 'filters' && <Sparkles className="h-4 w-4" />}
+                  {item.icon === 'track' && <ScanFace className="h-4 w-4" />}
+                  {item.icon === 'argame' && <Gamepad2 className="h-4 w-4" />}
+                  {item.icon === 'games' && <Joystick className="h-4 w-4" />}
+                  {item.icon === 'blog' && <BookOpen className="h-4 w-4" />}
+                </span>
+                <span class="md:hidden truncate max-w-full">{item.mobileLabel}</span>
+                <span class="hidden md:inline whitespace-nowrap">{item.label}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <a
+      href="/game-lenses"
+      class="hidden items-center gap-1.5 rounded-full border border-[#FFFC00]/35 bg-[#FFFC00]/12 px-3.5 py-2 text-xs font-bold text-[#FFFC00] transition-colors hover:bg-[#FFFC00] hover:text-[#0A0A0B] lg:inline-flex whitespace-nowrap"
+    >
+      Play Web Games
+    </a>
+  </nav>
+</header>
