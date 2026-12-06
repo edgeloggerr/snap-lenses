@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Web Lens Game Starter</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <script src="./snap-api.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Game canvas"></canvas>
+
+      <header class="hud" aria-live="polite">
+        <div class="hud-spacer" aria-hidden="true"></div>
+        <div class="hud-pill">
+          <span class="hud-label">SCORE</span>
+          <span id="score-value" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">BEST</span>
+          <span id="best-value" class="hud-value">0</span>
+        </div>
+      </header>
+
+      <section id="overlay" class="overlay">
+        <div class="card">
+          <h1 id="overlay-title">Web Lens Starter</h1>
+          <p id="overlay-subtitle">Tap anywhere inside the arena to score.</p>
+          <button id="start-btn" type="button" class="btn btn-primary">Play</button>
+          <button id="leaderboard-btn" type="button" class="btn btn-secondary" hidden>
+            Leaderboard
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
