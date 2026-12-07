@@ -19,6 +19,19 @@ const lenses = getAllLenses('latest');
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Try Lenses Live — SnapLens AR Studio</title>
 
+    <!-- Prevent theme FOUC -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('snaplens-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('light', theme === 'light');
+          document.documentElement.classList.toggle('dark', theme !== 'light');
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

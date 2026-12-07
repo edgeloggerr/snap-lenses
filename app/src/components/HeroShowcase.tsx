@@ -255,6 +255,7 @@ export default function HeroShowcase({ featuredLenses }: HeroShowcaseProps) {
 
   return (
     <section
+      data-force-dark
       aria-label="Featured Snapchat Lenses Showcase"
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}

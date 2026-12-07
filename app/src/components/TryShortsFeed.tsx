@@ -12,6 +12,7 @@ import {
   ChevronUp,
   ExternalLink,
   Info,
+  Menu,
   QrCode,
   RotateCcw,
   Sparkles,
@@ -28,10 +29,20 @@ import {
 } from '../data/data';
 import { trackEvent } from '../lib/analytics';
 import BrandLogo from './BrandLogo';
+import ThemeToggle from './ThemeToggle';
 
 interface TryShortsFeedProps {
   lenses: LensItem[];
 }
+
+const MENU_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Filter Lenses', href: '/filter-lenses' },
+  { label: 'AR Track Lenses', href: '/ar-track-lenses' },
+  { label: 'AR Game Lenses', href: '/ar-game-lenses' },
+  { label: 'Game Lenses', href: '/game-lenses' },
+  { label: 'Blog', href: '/blog' },
+];
 
 export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
@@ -40,6 +51,8 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
   const [reloadSeed, setReloadSeed] = useState(0);
   const [snapcodeLens, setSnapcodeLens] = useState<LensItem | null>(null);
   const [showHowTo, setShowHowTo] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showScrollPrompt, setShowScrollPrompt] = useState(false);
   const [cameraActive, setCameraActive] = useState(true);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
@@ -50,6 +63,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
 
   const orderedLenses = useMemo(() => sortLenses(lenses, sortOrder), [lenses, sortOrder]);
   const activeLens = orderedLenses[activeIndex] ?? orderedLenses[0];
+  const hasNextLens = activeIndex < orderedLenses.length - 1;
 
   // Jump to ?lens=<slug> on first mount
   useEffect(() => {
@@ -75,6 +89,26 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
     }
   }, [orderedLenses]);
 
+  // "Scroll down" prompt: fades in every 10 seconds of watching and fades out after 5 seconds
+  useEffect(() => {
+    setShowScrollPrompt(false);
+    if (!hasNextLens) return;
+
+    let hideTimeout: number | undefined;
+    const interval = window.setInterval(() => {
+      setShowScrollPrompt(true);
+      if (hideTimeout) window.clearTimeout(hideTimeout);
+      hideTimeout = window.setTimeout(() => {
+        setShowScrollPrompt(false);
+      }, 5000);
+    }, 10000);
+
+    return () => {
+      window.clearInterval(interval);
+      if (hideTimeout) window.clearTimeout(hideTimeout);
+    };
+  }, [activeIndex, hasNextLens]);
+
   // Track active Lens impression in GA4 + update query string cleanly
   useEffect(() => {
     if (!activeLens) return;
@@ -92,7 +126,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
     window.history.replaceState({}, '', url.toString());
   }, [activeIndex, activeLens, viewMode]);
 
-  // Auto camera preview for lenses that don't yet have a hostedLensLink or game iframe
+  // Auto camera preview for lenses without hostedLensLink / playableEmbedPath
   useEffect(() => {
     const stopStream = () => {
       if (streamRef.current) {
@@ -195,6 +229,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
       } else if (event.key === 'Escape') {
         setSnapcodeLens(null);
         setShowHowTo(false);
+        setMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -210,50 +245,146 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
   }
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
-      {/* Top Floating Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div
+      data-force-dark
+      className="relative h-[100dvh] w-full overflow-hidden bg-black text-white"
+    >
+      {/* Top Overlay Bar: Brand Logo Left + Burger Menu Right (native mobile & desktop) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3 sm:px-6">
         <div className="pointer-events-auto flex items-center gap-2.5">
           <a
             href="/"
-            data-track-name="try_exit_home"
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-black/75 px-3.5 text-xs font-bold text-white backdrop-blur-md transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00]"
+            data-track-name="try_brand_home"
+            className="inline-flex items-center gap-2 rounded-full bg-black/45 px-2.5 py-1.5 backdrop-blur-md border border-white/10 transition-colors hover:border-[#FFFC00]/50"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Back</span>
+            <BrandLogo forceWhiteText />
           </a>
-          <div className="hidden sm:block">
-            <BrandLogo compact />
-          </div>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
-          <div className="flex items-center rounded-full border border-white/15 bg-black/75 p-1 backdrop-blur-md">
-            {(['latest', 'oldest'] as const).map((ord) => (
-              <button
-                key={ord}
-                type="button"
-                onClick={() => {
-                  setSortOrder(ord);
-                  setActiveIndex(0);
-                  feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase transition-colors cursor-pointer ${
-                  sortOrder === ord
-                    ? 'bg-[#FFFC00] text-[#0A0A0B]'
-                    : 'text-zinc-300 hover:text-white'
-                }`}
-              >
-                {ord}
-              </button>
-            ))}
+          {/* Desktop sort + back quick controls */}
+          <div className="hidden md:flex items-center gap-2">
+            <a
+              href="/"
+              data-track-name="try_exit_home"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3.5 text-xs font-bold text-white backdrop-blur-md transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Portfolio</span>
+            </a>
+
+            <div className="flex items-center rounded-full border border-white/15 bg-black/65 p-1 backdrop-blur-md">
+              {(['latest', 'oldest'] as const).map((ord) => (
+                <button
+                  key={ord}
+                  type="button"
+                  onClick={() => {
+                    setSortOrder(ord);
+                    setActiveIndex(0);
+                    feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                    sortOrder === ord
+                      ? 'bg-[#FFFC00] text-[#0A0A0B]'
+                      : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  {ord}
+                </button>
+              ))}
+            </div>
+
+            <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-bold text-zinc-200 backdrop-blur-md">
+              {activeIndex + 1} / {orderedLenses.length}
+            </span>
           </div>
 
-          <span className="rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-xs font-bold text-zinc-300 backdrop-blur-md">
-            {activeIndex + 1} / {orderedLenses.length}
-          </span>
+          {/* Burger Nav Opener (Top-Right) */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            data-track-name="try_burger_menu_toggle"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] cursor-pointer"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </header>
+
+      {/* Burger Slide-Over Menu Drawer */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md"
+          onClick={() => setMenuOpen(false)}
+        >
+          <nav
+            aria-label="Try Feed Navigation"
+            onClick={(e) => e.stopPropagation()}
+            className="ml-auto flex h-full w-full max-w-xs flex-col justify-between border-l border-white/15 bg-[#0A0A0B] p-6 pt-[max(20px,env(safe-area-inset-top))]"
+          >
+            <div>
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <BrandLogo forceWhiteText />
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-5">
+                <p className="text-[10px] font-bold tracking-widest text-zinc-400 uppercase">
+                  Sort Feed ({activeIndex + 1} / {orderedLenses.length})
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {(['latest', 'oldest'] as const).map((ord) => (
+                    <button
+                      key={ord}
+                      type="button"
+                      onClick={() => {
+                        setSortOrder(ord);
+                        setActiveIndex(0);
+                        feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                        setMenuOpen(false);
+                      }}
+                      className={`rounded-xl py-2 text-xs font-bold uppercase cursor-pointer ${
+                        sortOrder === ord
+                          ? 'bg-[#FFFC00] text-[#0A0A0B]'
+                          : 'border border-white/15 bg-white/5 text-zinc-200'
+                      }`}
+                    >
+                      {ord}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ul className="mt-6 space-y-1.5">
+                {MENU_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:bg-white/10 hover:text-[#FFFC00]"
+                    >
+                      <span>{item.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 opacity-50" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border-t border-white/10 pt-4">
+              <ThemeToggle showLabel className="w-full" />
+            </div>
+          </nav>
+        </div>
+      )}
 
       {/* Vertical Shorts Snap Feed */}
       <div
@@ -271,16 +402,15 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
             <section
               key={lens.id}
               aria-label={`Try ${lens.title}`}
-              className="relative flex h-[100dvh] w-full snap-start items-center justify-center bg-black px-3 pt-16 pb-6 sm:px-6"
+              className="relative flex h-[100dvh] w-full snap-start items-center justify-center bg-black p-0 md:px-6 md:pt-16 md:pb-6"
             >
-              {/* Centered Mobile Phone Viewport + Side Rail */}
-              <div className="relative flex items-center justify-center gap-3 sm:gap-5">
-                {/* 9:16 Mobile Screen */}
+              {/* Mobile: Full-Screen Native App View | Desktop: Centered 9:16 Screen + Side Rail */}
+              <div className="relative flex h-full w-full items-center justify-center md:h-auto md:w-auto md:gap-5">
+                {/* Camera / WebAR / Game Screen */}
                 <div
                   data-cursor="try"
-                  className="relative aspect-[9/16] h-[min(82dvh,740px)] w-auto max-w-[78vw] overflow-hidden rounded-[34px] border-2 border-white/15 bg-[#0A0A0B] shadow-[0_0_90px_rgba(255,252,0,0.08)] sm:max-w-[420px] sm:rounded-[40px]"
+                  className="relative h-[100dvh] w-full overflow-hidden rounded-none border-0 bg-[#0A0A0B] md:aspect-[9/16] md:h-[min(82dvh,740px)] md:w-auto md:max-w-[420px] md:rounded-[40px] md:border-2 md:border-white/15 md:shadow-[0_0_90px_rgba(255,252,0,0.08)]"
                 >
-                  {/* Active Slide Viewport Content */}
                   {isActive ? (
                     viewMode === 'video' && youtubeEmbed ? (
                       <iframe
@@ -309,7 +439,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                         allow="autoplay; fullscreen"
                       />
                     ) : (
-                      /* Live Camera Preview Stage when hostedLensLink is not yet set */
+                      /* Native Fullscreen Live Camera Preview Stage */
                       <div className="relative flex h-full w-full flex-col justify-between bg-[#0A0A0B]">
                         {cameraActive && !cameraError ? (
                           <video
@@ -327,7 +457,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                             <p className="mt-4 font-display text-base font-bold text-white">
                               {lens.title}
                             </p>
-                            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                            <p className="mt-2 max-w-xs text-xs leading-relaxed text-zinc-400">
                               {cameraError ||
                                 'Enable camera preview or open on Snapchat to try this Lens.'}
                             </p>
@@ -337,7 +467,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                                 setCameraActive(true);
                                 setReloadSeed((s) => s + 1);
                               }}
-                              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#FFFC00] px-4 py-2 text-xs font-bold text-[#0A0A0B] cursor-pointer"
+                              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#FFFC00] px-5 py-2.5 text-xs font-bold text-[#0A0A0B] cursor-pointer"
                             >
                               <Camera className="h-3.5 w-3.5" />
                               Enable Camera
@@ -345,19 +475,18 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                           </div>
                         )}
 
-                        <div className="pointer-events-none relative z-10 flex items-center justify-between p-4">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-bold tracking-wider text-[#FFFC00] uppercase backdrop-blur-md">
+                        <div className="pointer-events-none relative z-10 flex items-center justify-between px-4 pt-20 md:pt-4">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[10px] font-bold tracking-wider text-[#FFFC00] uppercase backdrop-blur-md">
                             <Sparkles className="h-3 w-3" />
-                            Camera Ready
+                            Camera Live
                           </span>
-                          <span className="rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 backdrop-blur-md">
+                          <span className="rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 backdrop-blur-md">
                             {lens.status}
                           </span>
                         </div>
                       </div>
                     )
                   ) : (
-                    /* Placeholder for inactive slides so only 1 iframe/camera runs at once */
                     <div className="flex h-full w-full flex-col items-center justify-center bg-[#101012] p-6 text-center">
                       {getCategoryIcon(lens.category, 'h-10 w-10')}
                       <p className="mt-3 font-display text-lg font-bold text-white">
@@ -366,42 +495,57 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                     </div>
                   )}
 
-                  {/* Bottom Lens Info Overlay inside the Phone Viewport */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/75 to-transparent p-4 pt-12">
+                  {/* Bottom Lens Info Overlay inside the Fullscreen Camera View */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-4 pt-14 pb-[max(44px,calc(env(safe-area-inset-bottom)+34px))] pr-18 md:px-5 md:pb-5 md:pr-5">
                     <div className="flex items-center gap-2 text-[10px] font-bold tracking-wider text-[#FFFC00] uppercase">
                       <span>{catMeta.shortLabel}</span>
                       <span className="text-zinc-500">•</span>
-                      <span className="text-zinc-300">
+                      <span className="text-zinc-200">
                         {lens.day}, {lens.date}
                       </span>
                     </div>
                     <h2 className="mt-1 font-display text-lg font-extrabold text-white leading-tight">
                       {lens.title}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-200 line-clamp-2">
                       {lens.shortDescription}
                     </p>
 
                     {showHowTo && isActive && (
-                      <div className="pointer-events-auto mt-2.5 rounded-2xl border border-[#FFFC00]/30 bg-black/85 p-3 text-xs leading-relaxed text-zinc-200 backdrop-blur-md">
+                      <div className="pointer-events-auto mt-2.5 rounded-2xl border border-[#FFFC00]/35 bg-black/85 p-3 text-xs leading-relaxed text-zinc-200 backdrop-blur-md">
                         <span className="font-bold text-[#FFFC00]">How to use: </span>
                         {lens.howToUse}
                       </div>
                     )}
                   </div>
+
+                  {/* Mobile Bottom "Scroll down" Prompt: Fades in every 10s, fades out after 5s */}
+                  {isActive && hasNextLens && (
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-x-0 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 flex justify-center transition-opacity duration-700 md:hidden ${
+                        showScrollPrompt ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-3 py-1 text-[11px] font-semibold tracking-wider text-white/90 uppercase backdrop-blur-md border border-white/15">
+                        Scroll down
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                {/* YouTube Shorts Style Vertical Action Rail */}
+                {/* Native Action Buttons: Overlaid on Camera View (Mobile) | Side Rail (Desktop) */}
                 <aside
                   aria-label="Lens try controls"
-                  className="flex flex-col items-center gap-3"
+                  className="absolute right-3 bottom-[max(56px,calc(env(safe-area-inset-bottom)+48px))] z-30 flex flex-col items-center gap-2.5 md:static md:z-auto md:gap-3"
                 >
+                  {/* Desktop-only Up Button (hidden on mobile) */}
                   <button
                     type="button"
                     disabled={activeIndex === 0}
                     onClick={() => scrollToIndex(activeIndex - 1)}
                     aria-label="Previous Lens"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] disabled:opacity-30 cursor-pointer"
+                    className="hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] disabled:opacity-30 cursor-pointer"
                   >
                     <ChevronUp className="h-5 w-5" />
                   </button>
@@ -416,10 +560,10 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                         viewMode === 'webar' ? 'Watch YouTube Short demo' : 'Switch to WebAR view'
                       }
                       title={viewMode === 'webar' ? 'Watch Demo Short' : 'Try WebAR'}
-                      className={`flex h-11 w-11 flex-col items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
                         viewMode === 'video'
                           ? 'border-[#FFFC00] bg-[#FFFC00] text-[#0A0A0B]'
-                          : 'border-white/15 bg-[#141416] text-white hover:border-[#FFFC00] hover:text-[#FFFC00]'
+                          : 'border-white/20 bg-black/55 text-white hover:border-[#FFFC00] hover:text-[#FFFC00] md:bg-[#141416]'
                       }`}
                     >
                       <Video className="h-4 w-4" />
@@ -431,10 +575,10 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                     onClick={() => setShowHowTo((s) => !s)}
                     aria-label="Toggle how to use"
                     title="How to use"
-                    className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                    className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
                       showHowTo
                         ? 'border-[#FFFC00] bg-[#FFFC00] text-[#0A0A0B]'
-                        : 'border-white/15 bg-[#141416] text-white hover:border-[#FFFC00] hover:text-[#FFFC00]'
+                        : 'border-white/20 bg-black/55 text-white hover:border-[#FFFC00] hover:text-[#FFFC00] md:bg-[#141416]'
                     }`}
                   >
                     <Info className="h-4 w-4" />
@@ -445,7 +589,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                     onClick={() => setReloadSeed((s) => s + 1)}
                     aria-label="Reload Lens viewport"
                     title="Reload Lens"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] md:bg-[#141416] cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" />
                   </button>
@@ -455,7 +599,7 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                     onClick={() => setSnapcodeLens(lens)}
                     aria-label={`Snapcode for ${lens.title}`}
                     title="Snapcode"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] md:bg-[#141416] cursor-pointer"
                   >
                     <QrCode className="h-4 w-4" />
                   </button>
@@ -469,18 +613,19 @@ export default function TryShortsFeed({ lenses }: TryShortsFeedProps) {
                       data-track-name={`try_open_external_${lens.slug}`}
                       aria-label={`Open ${lens.title} in Snapchat`}
                       title="Open in Snapchat"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFFC00] text-[#0A0A0B] transition-transform hover:scale-105"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFFC00] text-[#0A0A0B] shadow-lg transition-transform hover:scale-105"
                     >
                       <ExternalLink className="h-4 w-4" />
                     </a>
                   )}
 
+                  {/* Desktop-only Down Button (hidden on mobile) */}
                   <button
                     type="button"
                     disabled={activeIndex === orderedLenses.length - 1}
                     onClick={() => scrollToIndex(activeIndex + 1)}
                     aria-label="Next Lens"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] disabled:opacity-30 cursor-pointer"
+                    className="hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#141416] text-white transition-colors hover:border-[#FFFC00] hover:text-[#FFFC00] disabled:opacity-30 cursor-pointer"
                   >
                     <ChevronDown className="h-5 w-5" />
                   </button>

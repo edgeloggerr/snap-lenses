@@ -19,12 +19,23 @@
     overflow-x: hidden;
   }
 
+  html.light {
+    background-color: #F4F5F7;
+    color: #0A0A0B;
+  }
+
   body {
     background-color: #0A0A0B;
     color: #FFFFFF;
     margin: 0;
     min-height: 100dvh;
     overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  html.light body {
+    background-color: #F4F5F7;
+    color: #0A0A0B;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -56,10 +67,16 @@ html.lenis body {
 }
 
 .glass-panel {
-  background: rgba(20, 20, 22, 0.72);
+  background: rgba(20, 20, 22, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(10, 10, 11, 0.12);
+  box-shadow: 0 12px 32px rgba(10, 10, 11, 0.12);
 }
 
 .glass-pill {
@@ -71,6 +88,81 @@ html.lenis body {
 
 .snap-glow {
   box-shadow: 0 0 36px rgba(255, 252, 0, 0.18);
+}
+
+/* Light Mode Adaptive Surface & Typography Overrides (outside [data-force-dark]) */
+html.light :is(main, footer, header) :not([data-force-dark]):not([data-force-dark] *) {
+  --tw-border-opacity: 1;
+}
+
+html.light .bg-\[\#0A0A0B\]:not([data-force-dark]):not([data-force-dark] *) {
+  background-color: #F4F5F7;
+}
+
+html.light .bg-\[\#0A0A0B\]\/70:not([data-force-dark]):not([data-force-dark] *),
+html.light .bg-\[\#0A0A0B\]\/80:not([data-force-dark]):not([data-force-dark] *) {
+  background-color: rgba(244, 245, 247, 0.9);
+}
+
+html.light .bg-\[\#141416\]:not([data-force-dark]):not([data-force-dark] *) {
+  background-color: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(10, 10, 11, 0.05);
+}
+
+html.light .text-white:not([data-force-dark]):not([data-force-dark] *) {
+  color: #0A0A0B;
+}
+
+html.light .text-zinc-200:not([data-force-dark]):not([data-force-dark] *) {
+  color: #27272A;
+}
+
+html.light .text-zinc-300:not([data-force-dark]):not([data-force-dark] *) {
+  color: #3F3F46;
+}
+
+html.light .text-zinc-400:not([data-force-dark]):not([data-force-dark] *) {
+  color: #52525B;
+}
+
+html.light .border-white\/10:not([data-force-dark]):not([data-force-dark] *),
+html.light .border-white\/12:not([data-force-dark]):not([data-force-dark] *),
+html.light .border-white\/15:not([data-force-dark]):not([data-force-dark] *),
+html.light .border-white\/8:not([data-force-dark]):not([data-force-dark] *) {
+  border-color: rgba(10, 10, 11, 0.12);
+}
+
+html.light .bg-white\/5:not([data-force-dark]):not([data-force-dark] *),
+html.light .bg-white\/8:not([data-force-dark]):not([data-force-dark] *) {
+  background-color: rgba(10, 10, 11, 0.05);
+}
+
+html.light .brand-wordmark {
+  color: #0A0A0B !important;
+}
+
+html.light .brand-subtitle {
+  color: #7A6E00 !important;
+}
+
+/* Keep #FFFC00 yellow badges high-contrast on light surfaces */
+html.light .text-\[\#FFFC00\]:not(.bg-\[\#FFFC00\]) {
+  color: #7A6E00;
+}
+
+html.light .bg-\[\#FFFC00\] {
+  border: 1px solid rgba(10, 10, 11, 0.14);
+}
+
+html.light .bg-\[\#FFFC00\]\/10,
+html.light .bg-\[\#FFFC00\]\/12,
+html.light .bg-\[\#FFFC00\]\/15 {
+  background-color: rgba(255, 252, 0, 0.28);
+  color: #0A0A0B;
+}
+
+html.light :is(.bg-black\/55, .bg-black\/60, .bg-black\/75) {
+  color: #FFFFFF;
 }
 
 @media (pointer: fine) {
