@@ -131,9 +131,9 @@ export const LENSES_REGISTRY: RichLensRecord[] = [
       'An atmospheric Filter Lens combining Soft Golden cinematic color grading, a gentle breeze-animated edge blur that keeps your subject crisp, and an elegant stacked live clock and date grouped right at screen center.',
     howToUse:
       'Point the camera at your subject to apply Soft Golden color grading, gusty edge blur, and the live centered time & date overlay.',
-    videoLink: null,
-    hostedLensLink: null,
-    snapchatUrl: null,
+    videoLink: 'https://youtube.com/shorts/rr8yk8PtLFE',
+    hostedLensLink: 'https://lens.snap.com/experience/0731f099-32c0-46e1-9426-4d5cebb33899',
+    snapchatUrl: 'https://www.snapchat.com/lens/500234065dad4ac89d20182816a5d9d3?utm=qr',
     snapcodeImage: '/assets/covers/golden-mist-clock.png',
     coverImage: '/assets/covers/golden-mist-clock.png',
     previewVideo: null,
