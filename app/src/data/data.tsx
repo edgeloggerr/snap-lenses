@@ -118,6 +118,37 @@ export const CATEGORY_META: Record<LensCategory, CategoryMeta> = {
  */
 export const LENSES_REGISTRY: RichLensRecord[] = [
   {
+    id: 'lens-005',
+    slug: 'golden-mist-clock',
+    name: 'Golden Mist Clock',
+    title: 'Golden Mist Clock',
+    category: 'filter-lenses',
+    shortDescription:
+      'Soft golden color grading with gusty edge blur and a centered live time & date clock.',
+    description:
+      'An atmospheric Filter Lens combining Soft Golden cinematic color grading, a gentle breeze-animated edge blur that keeps your subject crisp, and an elegant stacked live clock and date grouped right at screen center.',
+    fullDescription:
+      'An atmospheric Filter Lens combining Soft Golden cinematic color grading, a gentle breeze-animated edge blur that keeps your subject crisp, and an elegant stacked live clock and date grouped right at screen center.',
+    howToUse:
+      'Point the camera at your subject to apply Soft Golden color grading, gusty edge blur, and the live centered time & date overlay.',
+    videoLink: null,
+    hostedLensLink: null,
+    snapchatUrl: null,
+    snapcodeImage: '/assets/covers/golden-mist-clock.png',
+    coverImage: '/assets/covers/golden-mist-clock.png',
+    previewVideo: null,
+    date: '2026-12-07',
+    day: 'Monday',
+    createdAt: '2026-12-07T06:46:00Z',
+    updatedAt: '2026-12-07T06:46:00Z',
+    status: 'draft',
+    featuredInHero: true,
+    featuredOnHome: true,
+    isPlayableWebGame: false,
+    playableEmbedPath: null,
+    tags: ['filter', 'color-grading', 'blur', 'clock', 'aesthetic'],
+  },
+  {
     id: 'lens-004',
     slug: 'neon-pulse-tap',
     name: 'Neon Pulse Tap',

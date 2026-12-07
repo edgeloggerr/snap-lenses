@@ -1,0 +1,188 @@
+{
+  "blocks": {
+    "ambient_blur": {
+      "name": "Blur",
+      "description": "Soft circular atmospheric blur around the edges while keeping the center focus crisp.",
+      "inputs": {
+        "type": {
+          "type": "number",
+          "value": 2
+        },
+        "intensity": {
+          "type": "number",
+          "value": 2.4
+        },
+        "feather": {
+          "type": "number",
+          "value": 7.0
+        },
+        "size": {
+          "type": "number",
+          "value": 2.2
+        },
+        "horizontalOffset": {
+          "type": "number",
+          "value": 0.0
+        },
+        "verticalOffset": {
+          "type": "number",
+          "value": 0.0
+        }
+      }
+    },
+    "lovely_color_grade": {
+      "name": "Post Process - Adjust",
+      "description": "Soft Golden cinematic color grading for warm, luminous skin tones and sunlit highlights.",
+      "inputs": {
+        "colorCorrection": {
+          "type": "number",
+          "value": 23
+        },
+        "colorCorrectionIntensity": {
+          "type": "number",
+          "value": 0.8
+        },
+        "contrast": {
+          "type": "number",
+          "value": 1.0
+        },
+        "exposure": {
+          "type": "number",
+          "value": 1.0
+        },
+        "saturation": {
+          "type": "number",
+          "value": 1.0
+        },
+        "vibrance": {
+          "type": "number",
+          "value": 1.0
+        },
+        "warmth": {
+          "type": "number",
+          "value": 0.0
+        },
+        "tint": {
+          "type": "number",
+          "value": 0.0
+        },
+        "sharpen": {
+          "type": "number",
+          "value": 0.0
+        },
+        "grain": {
+          "type": "number",
+          "value": 0.0
+        }
+      }
+    },
+    "time_display": {
+      "name": "Text On Screen",
+      "description": "Large centered live time display at the top of the clock group.",
+      "inputs": {
+        "text": {
+          "type": "string",
+          "value": "{time}"
+        },
+        "font": {
+          "type": "number",
+          "value": 8
+        },
+        "textSize": {
+          "type": "number",
+          "value": 64
+        },
+        "alignment": {
+          "type": "number",
+          "value": 1
+        },
+        "color": {
+          "type": "color",
+          "value": [1.0, 0.98, 0.93, 0.96]
+        },
+        "shadowEnabled": {
+          "type": "bool",
+          "value": true
+        },
+        "shadowColor": {
+          "type": "color",
+          "value": [0.05, 0.03, 0.02, 0.45]
+        },
+        "shadowOffsetX": {
+          "type": "number",
+          "value": 0.0
+        },
+        "shadowOffsetY": {
+          "type": "number",
+          "value": 0.15
+        },
+        "bounds": {
+          "type": "vec4",
+          "value": [0.13, 0.41, 0.87, 0.52]
+        }
+      }
+    },
+    "date_display": {
+      "name": "Text On Screen",
+      "description": "Smaller centered date label tucked directly beneath the time as a unified center group.",
+      "inputs": {
+        "text": {
+          "type": "string",
+          "value": "{date}"
+        },
+        "font": {
+          "type": "number",
+          "value": 8
+        },
+        "textSize": {
+          "type": "number",
+          "value": 24
+        },
+        "alignment": {
+          "type": "number",
+          "value": 1
+        },
+        "color": {
+          "type": "color",
+          "value": [1.0, 0.95, 0.84, 0.9]
+        },
+        "shadowEnabled": {
+          "type": "bool",
+          "value": true
+        },
+        "shadowColor": {
+          "type": "color",
+          "value": [0.05, 0.03, 0.02, 0.4]
+        },
+        "shadowOffsetX": {
+          "type": "number",
+          "value": 0.0
+        },
+        "shadowOffsetY": {
+          "type": "number",
+          "value": 0.12
+        },
+        "bounds": {
+          "type": "vec4",
+          "value": [0.15, 0.52, 0.85, 0.58]
+        }
+      }
+    }
+  },
+  "render_order": [
+    "ambient_blur",
+    "time_display",
+    "date_display",
+    "lovely_color_grade"
+  ],
+  "asset_providers": {},
+  "controller": {
+    "code": "const DAYS = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"];\nconst MONTHS = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];\n\nlet elapsed = 0;\nlet lastMinute = -1;\n\nfunction pad2(n) {\n  return n < 10 ? \"0\" + n : String(n);\n}\n\nfunction updateClock() {\n  if (!script.time_display || !script.date_display) {\n    return;\n  }\n  const now = new Date();\n  const minutes = now.getMinutes();\n  if (minutes === lastMinute) {\n    return;\n  }\n  lastMinute = minutes;\n\n  const rawHours = now.getHours();\n  const period = rawHours >= 12 ? \"PM\" : \"AM\";\n  const hour12 = rawHours % 12 === 0 ? 12 : rawHours % 12;\n  script.time_display.text = hour12 + \":\" + pad2(minutes) + \" \" + period;\n\n  const dayIdx = now.getDay();\n  const monthIdx = now.getMonth();\n  const dayName = dayIdx >= 0 && dayIdx < DAYS.length ? DAYS[dayIdx] : \"\";\n  const monthName = monthIdx >= 0 && monthIdx < MONTHS.length ? MONTHS[monthIdx] : \"\";\n  script.date_display.text = dayName + \", \" + monthName + \" \" + now.getDate();\n}\n\nscript.createEvent(\"OnStartEvent\").bind(function () {\n  updateClock();\n});\n\nscript.createEvent(\"UpdateEvent\").bind(function () {\n  elapsed += getDeltaTime();\n  updateClock();\n\n  if (script.ambient_blur) {\n    const breeze = Math.sin(elapsed * 0.85);\n    const drift = Math.sin(elapsed * 0.55);\n    script.ambient_blur.intensity = 2.35 + 0.35 * breeze;\n    script.ambient_blur.size = 2.2 + 0.25 * Math.cos(elapsed * 0.65);\n    script.ambient_blur.horizontalOffset = 0.035 * drift;\n  }\n});\n"
+  },
+  "metainfo": {
+    "name": "Golden Mist Clock",
+    "iconPrompt": "Warm golden hour sunbeams glowing over a minimalist glowing glass clock emblem with dreamy atmospheric bokeh blur",
+    "tags": ["filter", "color-grading", "blur", "clock", "aesthetic"]
+  },
+  "lens_description": "Soft golden cinematic color grading with a dreamy gusty edge blur and a centered stacked time and date clock."
+}
