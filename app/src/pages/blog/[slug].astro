@@ -16,10 +16,16 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout
-  title={`${post.data.title} — SnapCraft AR`}
+  title={`${post.data.title} — SnapLens AR Studio`}
   description={post.data.description}
 >
-  <article class="mx-auto max-w-3xl px-5 pt-20 pb-20 sm:px-8 md:pt-36">
+  <article
+    data-blog-article
+    data-blog-slug={post.id}
+    data-blog-title={post.data.title}
+    data-blog-category={post.data.category}
+    class="mx-auto max-w-3xl px-5 pt-20 pb-20 sm:px-8 md:pt-36"
+  >
     <a
       href="/blog"
       class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141416] px-4 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-[#FFFC00]/50 hover:text-[#FFFC00]"

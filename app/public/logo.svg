@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#FFFC00"/>
+  <path d="M32 13L47 21.5V42.5L32 51L17 42.5V21.5L32 13Z" fill="#0A0A0B"/>
+  <circle cx="32" cy="32" r="7.5" fill="#FFFC00"/>
+  <circle cx="32" cy="32" r="3" fill="#0A0A0B"/>
+  <path d="M49 14L50.5 17.5L54 19L50.5 20.5L49 24L47.5 20.5L44 19L47.5 17.5L49 14Z" fill="#0A0A0B"/>
+  <text x="76" y="34" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.03em">SnapLens</text>
+  <text x="77" y="50" fill="#FFFC00" font-family="'Inter', system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="0.18em">AR STUDIO</text>
+</svg>

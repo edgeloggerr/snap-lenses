@@ -3,6 +3,9 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer';
 import SmoothScroll from '../components/SmoothScroll';
+import AnalyticsTracker from '../components/AnalyticsTracker';
+import CustomCursor from '../components/CustomCursor';
+import { GA_MEASUREMENT_ID, GTM_CONTAINER_ID } from '../lib/analytics';
 
 interface Props {
   title: string;
@@ -24,6 +27,7 @@ const currentPath = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0A0A0B" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,8 +36,38 @@ const currentPath = Astro.url.pathname;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Google Tag Manager -->
+    <script is:inline define:vars={{ GTM_CONTAINER_ID }}>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',GTM_CONTAINER_ID);
+    </script>
+
+    <!-- Google Analytics 4 (Measurement ID: G-K9K7LBP3XN) -->
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+    <script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', GA_MEASUREMENT_ID, { send_page_view: true });
+    </script>
   </head>
   <body class="bg-[#0A0A0B] text-white antialiased">
+    <noscript>
+      <iframe
+        src={`https://www.googletagmanager.com/ns.html?id=${GTM_CONTAINER_ID}`}
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+
+    <AnalyticsTracker client:idle />
+    <CustomCursor client:idle />
     <SmoothScroll client:idle />
     <Navbar currentPath={currentPath} />
 

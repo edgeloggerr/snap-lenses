@@ -509,5 +509,7 @@ which generator or block failed rather than just "it failed".
 ## Workspace Rules
 
 1. Every Lens or Game project must live in its matching numbered category folder (`01-filter-lenses`, `02-ar-track-lenses`, `03-ar-game-lenses`, or `04-game-lenses`) with a `notes.txt` file inside.
-2. Whenever a Lens or Game is created, updated, tested, or published, you MUST automatically update its entry in the root `lenses.json`.
-3. Whenever a Web Lens game in `04-game-lenses/` is built, run `node scripts/sync-game.mjs <game-folder-name>` to copy its build into `app/public/games/<game-folder-name>/` so it renders live on my portfolio.
+2. Whenever a Lens or Game is created, updated, tested, or published, you MUST automatically update BOTH the root `lenses.json` AND `LENSES_REGISTRY` in `app/src/data/data.tsx` (including `howToUse`, `videoLink`, `hostedLensLink`, `snapchatUrl`, `date`, `day`, `updatedAt`, and `status`).
+3. Whenever a Web Lens game in `04-game-lenses/` is built, run `node scripts/sync-game.mjs <game-folder-name>` to copy its build into `app/public/games/<game-folder-name>/` so it renders live on my portfolio and in `/try`.
+4. Read `.agents/portfolio-sync-guide.md` for the full single-command update flow, then verify `cd app && npm run build` passes before committing and pushing to `main`.
+

@@ -6,8 +6,9 @@ import {
   Gamepad2,
   Joystick,
   BookOpen,
-  Ghost,
+  Camera,
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 interface Props {
   currentPath: string;
@@ -30,24 +31,20 @@ function isActive(href: string, path: string): boolean {
 }
 ---
 
-<header class="pointer-events-none fixed inset-x-0 bottom-4 z-50 px-3 md:top-5 md:bottom-auto md:px-6">
+<header class="pointer-events-none fixed inset-x-0 bottom-3 z-50 px-2.5 sm:px-3 md:top-5 md:bottom-auto md:px-6">
   <nav
     aria-label="Primary Navigation"
-    class="pointer-events-auto glass-panel mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-2xl px-2 py-2 shadow-2xl shadow-black/50 md:rounded-full md:px-4 md:py-2"
+    class="pointer-events-auto glass-panel mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-2xl px-2 py-2 shadow-2xl shadow-black/50 md:rounded-full md:px-4 md:py-2"
   >
     <a
       href="/"
-      class="hidden items-center gap-2.5 rounded-full pl-1 pr-3 py-1 transition-opacity hover:opacity-90 md:inline-flex"
+      aria-label="SnapLens AR Studio Home"
+      class="hidden items-center rounded-full pl-1 pr-2 py-1 transition-opacity hover:opacity-90 md:inline-flex"
     >
-      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFC00] text-[#0A0A0B]">
-        <Ghost className="h-4 w-4 stroke-[2.4]" />
-      </span>
-      <span class="font-display text-sm font-extrabold tracking-tight text-white">
-        SnapCraft
-      </span>
+      <BrandLogo />
     </a>
 
-    <ul class="grid w-full grid-cols-6 items-center gap-1 md:flex md:w-auto md:gap-1.5">
+    <ul class="grid w-full grid-cols-6 items-center gap-1 md:flex md:w-auto md:gap-1">
       {
         navItems.map((item) => {
           const active = isActive(item.href, currentPath);
@@ -57,7 +54,7 @@ function isActive(href: string, path: string): boolean {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
-                  'flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-semibold transition-all duration-300 md:flex-row md:gap-1.5 md:rounded-full md:px-3.5 md:py-2 md:text-xs',
+                  'flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition-all duration-300 md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:py-2 md:text-xs',
                   active
                     ? 'bg-[#FFFC00] text-[#0A0A0B] shadow-sm'
                     : 'text-zinc-300 hover:bg-white/10 hover:text-white',
@@ -81,10 +78,13 @@ function isActive(href: string, path: string): boolean {
     </ul>
 
     <a
-      href="/game-lenses"
-      class="hidden items-center gap-1.5 rounded-full border border-[#FFFC00]/35 bg-[#FFFC00]/12 px-3.5 py-2 text-xs font-bold text-[#FFFC00] transition-colors hover:bg-[#FFFC00] hover:text-[#0A0A0B] lg:inline-flex whitespace-nowrap"
+      href="/try"
+      data-cursor="try"
+      data-track-name="nav_try_lenses_shorts"
+      class="hidden items-center gap-1.5 rounded-full border border-[#FFFC00]/40 bg-[#FFFC00]/15 px-3.5 py-2 text-xs font-bold text-[#FFFC00] transition-colors hover:bg-[#FFFC00] hover:text-[#0A0A0B] lg:inline-flex whitespace-nowrap"
     >
-      Play Web Games
+      <Camera className="h-3.5 w-3.5" />
+      <span>Try Lenses</span>
     </a>
   </nav>
 </header>

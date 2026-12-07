@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import AnalyticsTracker from '../components/AnalyticsTracker';
+import CustomCursor from '../components/CustomCursor';
+import TryShortsFeed from '../components/TryShortsFeed';
+import { getAllLenses } from '../data/data';
+import { GA_MEASUREMENT_ID, GTM_CONTAINER_ID } from '../lib/analytics';
+
+const lenses = getAllLenses('latest');
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Try Snapchat Lenses live in a Shorts-style WebAR viewport." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Try Lenses Live — SnapLens AR Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Google Tag Manager -->
+    <script is:inline define:vars={{ GTM_CONTAINER_ID }}>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',GTM_CONTAINER_ID);
+    </script>
+
+    <!-- Google Analytics 4 (Measurement ID: G-K9K7LBP3XN) -->
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+    <script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', GA_MEASUREMENT_ID, { send_page_view: true });
+    </script>
+  </head>
+  <body class="bg-black text-white antialiased overflow-hidden">
+    <noscript>
+      <iframe
+        src={`https://www.googletagmanager.com/ns.html?id=${GTM_CONTAINER_ID}`}
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+
+    <AnalyticsTracker client:idle />
+    <CustomCursor client:idle />
+    <TryShortsFeed client:load lenses={lenses} />
+  </body>
+</html>

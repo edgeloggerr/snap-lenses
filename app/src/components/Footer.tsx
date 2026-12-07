@@ -5,10 +5,17 @@ import {
   ArrowUpRight,
   Ghost,
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
+import { trackEvent } from '../lib/analytics';
 
 interface FooterProps {
   endpoint?: string;
 }
+
+const GOOGLE_FORM_ENDPOINT =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfKe4rhUeGYfsXRT_FOVx3hgXiwm46_NRNJim2KKcngav1bwQ/formResponse';
+const GOOGLE_FORM_EMAIL_ENTRY = 'entry.1511710147';
+const GOOGLE_FORM_SNAP_ENTRY = 'entry.1860188855';
 
 const NAV_COLUMNS = [
   {
@@ -18,6 +25,7 @@ const NAV_COLUMNS = [
       { label: 'AR Track Lenses', href: '/ar-track-lenses' },
       { label: 'AR Game Lenses', href: '/ar-game-lenses' },
       { label: 'Game Lenses', href: '/game-lenses' },
+      { label: 'Try Lenses (Shorts Feed)', href: '/try' },
     ],
   },
   {
@@ -32,31 +40,11 @@ const NAV_COLUMNS = [
 ];
 
 const SOCIALS = [
-  {
-    label: 'Snapchat',
-    href: 'https://www.snapchat.com/',
-    icon: 'snapchat',
-  },
-  {
-    label: 'GitHub',
-    href: 'https://github.com/edgeloggerr',
-    icon: 'github',
-  },
-  {
-    label: 'Instagram',
-    href: 'https://instagram.com/',
-    icon: 'instagram',
-  },
-  {
-    label: 'YouTube',
-    href: 'https://youtube.com/',
-    icon: 'youtube',
-  },
-  {
-    label: 'X',
-    href: 'https://x.com/',
-    icon: 'x',
-  },
+  { label: 'Snapchat', href: 'https://www.snapchat.com/', icon: 'snapchat' },
+  { label: 'GitHub', href: 'https://github.com/edgeloggerr', icon: 'github' },
+  { label: 'Instagram', href: 'https://instagram.com/', icon: 'instagram' },
+  { label: 'YouTube', href: 'https://youtube.com/', icon: 'youtube' },
+  { label: 'X', href: 'https://x.com/', icon: 'x' },
 ] as const;
 
 export default function Footer({ endpoint }: FooterProps) {
@@ -86,9 +74,22 @@ export default function Footer({ endpoint }: FooterProps) {
     setSubmitting(true);
     try {
       const targetEndpoint =
-        endpoint || import.meta.env.PUBLIC_BETA_FORM_ENDPOINT || '';
+        endpoint || import.meta.env.PUBLIC_BETA_FORM_ENDPOINT || GOOGLE_FORM_ENDPOINT;
 
-      if (targetEndpoint) {
+      if (targetEndpoint.includes('docs.google.com/forms')) {
+        const formBody = new URLSearchParams({
+          [GOOGLE_FORM_EMAIL_ENTRY]: trimmedEmail,
+          [GOOGLE_FORM_SNAP_ENTRY]: trimmedUser,
+        });
+        await fetch(targetEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          },
+          body: formBody.toString(),
+        });
+      } else {
         const res = await fetch(targetEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -104,6 +105,9 @@ export default function Footer({ endpoint }: FooterProps) {
         }
       }
 
+      trackEvent('beta_squad_submit', {
+        provider: targetEndpoint.includes('docs.google.com') ? 'google_forms' : 'custom_api',
+      });
       setSubmitted(true);
     } catch (err) {
       setError(
@@ -136,7 +140,7 @@ export default function Footer({ endpoint }: FooterProps) {
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#FFFC00]/30 bg-[#FFFC00]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#FFFC00] uppercase">
                 <Sparkles className="h-3.5 w-3.5" />
-                VIP Beta Testers & Early Drops
+                VIP Beta Testers &amp; Early Drops
               </div>
               <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
                 Get unreleased Snapcodes before public launch.
@@ -168,7 +172,7 @@ export default function Footer({ endpoint }: FooterProps) {
                           setEmail('');
                           setSnapUsername('');
                         }}
-                        className="mt-4 text-xs font-semibold text-[#FFFC00] underline underline-offset-4 hover:text-yellow-200"
+                        className="mt-4 text-xs font-semibold text-[#FFFC00] underline underline-offset-4 hover:text-yellow-200 cursor-pointer"
                       >
                         Register another Snapchat handle
                       </button>
@@ -224,13 +228,14 @@ export default function Footer({ endpoint }: FooterProps) {
                     <button
                       type="submit"
                       disabled={submitting}
+                      data-track-name="footer_beta_squad_submit"
                       className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FFFC00] px-6 text-sm font-bold text-[#0A0A0B] transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                     >
                       {submitting ? 'Joining Beta Squad...' : 'Join the Beta Squad'}
                       <ArrowUpRight className="h-4 w-4" />
                     </button>
                     <span className="text-xs text-zinc-500">
-                      Zero spam. Only private Snapcodes & game tests.
+                      Zero spam. Only private Snapcodes &amp; game tests.
                     </span>
                   </div>
                 </form>
@@ -242,16 +247,11 @@ export default function Footer({ endpoint }: FooterProps) {
         {/* About Me + Navigation Columns */}
         <div className="mt-16 grid gap-10 border-t border-white/10 pt-12 md:grid-cols-12">
           <div className="md:col-span-6">
-            <div className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFC00] text-[#0A0A0B]">
-                <Ghost className="h-4 w-4 stroke-[2.4]" />
-              </span>
-              <span className="font-display text-lg font-extrabold tracking-tight text-white">
-                SnapCraft AR
-              </span>
-            </div>
+            <a href="/" className="inline-flex">
+              <BrandLogo />
+            </a>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
-              Independent Snapchat Lens creator & Web Lens game developer crafting
+              Independent Snapchat Lens creator &amp; Web Lens game developer crafting
               cinematic camera filters, spatial face/hand tracking experiences, and
               instant 60fps HTML5 arcade games built for Snapchat.
             </p>
@@ -317,7 +317,7 @@ export default function Footer({ endpoint }: FooterProps) {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} SnapCraft AR Studio. Built with Astro, React &amp; EasyLens CLI.</p>
+          <p>© {new Date().getFullYear()} SnapLens AR Studio. Built with Astro, React &amp; EasyLens CLI.</p>
           <p>Not affiliated with Snap Inc. Snapchat &amp; Snapcode are trademarks of Snap Inc.</p>
         </div>
       </div>
