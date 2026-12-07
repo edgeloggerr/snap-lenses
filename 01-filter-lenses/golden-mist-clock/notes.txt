@@ -1,6 +1,6 @@
 Project: Golden Mist Clock
 Category: 01-filter-lenses
-Status: draft
+Status: testing
 Conversation ID: 06b16561-e1f3-7e54-8000-5aa234d51180
 Checkpoint ID: 06b16561-e23c-78f9-8000-cc2b9f90955c
 EasyLens Chat URL: https://easylens.snapchat.com/chat/06b16561-e1f3-7e54-8000-5aa234d51180
@@ -10,4 +10,5 @@ Notes:
 - Gusty atmospheric edge blur (Blur circular mask type=2 with gentle breeze intensity/size/offset animation in controller)
 - Centered stacked clock group (Grand, Elegant font #8): larger live time on top (textSize 64, bounds [0.13, 0.41, 0.87, 0.52]) and smaller live date directly beneath (textSize 24, bounds [0.15, 0.52, 0.85, 0.58])
 - Built cleanly via EasyLens CLI (11s, checksum verified: c238bb2b144ce2c16796c94cd17000d009deee5e3d1508e33e0491dcf56ea443)
-- Next step when ready: `easylens lens push --conversation 06b16561-e1f3-7e54-8000-5aa234d51180` to test on Snapchat, or `easylens lens publish --conversation 06b16561-e1f3-7e54-8000-5aa234d51180 --name "Golden Mist Clock" --wait --json` when authorized.
+- Pushed to paired Snapchat phone on 2026-12-07 via `easylens lens push --conversation 06b16561-e1f3-7e54-8000-5aa234d51180 --json` (success: true, archive: lens-checkpoints/06b16561-7fa0-7113-8000-c4f64487de14/output/lenses/publish.lens).
+- Next step when ready: verify on Snapchat camera, then run `easylens lens publish --conversation 06b16561-e1f3-7e54-8000-5aa234d51180 --name "Golden Mist Clock" --wait --json` when authorized.

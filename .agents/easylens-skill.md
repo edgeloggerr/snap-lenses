@@ -509,7 +509,8 @@ which generator or block failed rather than just "it failed".
 ## Workspace Rules
 
 1. Every Lens or Game project must live in its matching numbered category folder (`01-filter-lenses`, `02-ar-track-lenses`, `03-ar-game-lenses`, or `04-game-lenses`) with a `notes.txt` file inside.
-2. Whenever a Lens or Game is created, updated, tested, or published, you MUST automatically update BOTH the root `lenses.json` AND `LENSES_REGISTRY` in `app/src/data/data.tsx` (including `howToUse`, `videoLink`, `hostedLensLink`, `snapchatUrl`, `date`, `day`, `updatedAt`, and `status`).
-3. Whenever a Web Lens game in `04-game-lenses/` is built, run `node scripts/sync-game.mjs <game-folder-name>` to copy its build into `app/public/games/<game-folder-name>/` so it renders live on my portfolio and in `/try`.
-4. Read `.agents/portfolio-sync-guide.md` for the full single-command update flow, then verify `cd app && npm run build` passes before committing and pushing to `main`.
+2. **Phone-First Testing (No Heavy Local Renders):** NEVER run heavy local real-time preview renders on the PC unless the user explicitly asks for a short video file. Whenever you build or update a Lens, automatically push the test build directly to the user's paired phone (`easylens lens push --conversation <CONVERSATION_ID> --json` for Camera Lenses, or `easylens lens push --zip <zip> --name "<Name>" --json` / `--conversation <CONVERSATION_ID>` for Web Lenses) and set status to `testing` in `notes.txt`.
+3. **Portfolio Update Gate:** Only add a Lens to `lenses.json` and `app/src/data/data.tsx` when the user confirms it is perfect and after it is published on Snapchat (unless explicitly told otherwise).
+4. Whenever a Web Lens game in `04-game-lenses/` is ready for the portfolio, run `node scripts/sync-game.mjs <game-folder-name>` to copy its build into `app/public/games/<game-folder-name>/` so it renders live on the portfolio and `/try`.
+5. **No Auto-Push to GitHub:** Read `.agents/portfolio-sync-guide.md` for full details. Verify `cd app && npm run build` passes after portfolio edits, and NEVER run `git push` unless the user explicitly asks to push.
 

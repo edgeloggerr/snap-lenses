@@ -2,7 +2,7 @@
 
 Follow this checklist whenever a new Snapchat Camera Lens, AR Game, or Web Lens Game is created, tested, or published so a single instruction from the user cleanly updates the entire portfolio (`app/`), analytics, and GitHub repo.
 
-## 1. Project Folder & `notes.txt`
+## 1. Project Folder, `notes.txt` & Phone-First Testing Flow
 Place every project inside its matching numbered category folder:
 - `01-filter-lenses/<slug>/`
 - `02-ar-track-lenses/<slug>/`
@@ -13,6 +13,21 @@ Always create or update `<category>/<slug>/notes.txt` with:
 - Lens name, category, status (`draft` | `testing` | `published`)
 - Conversation ID & Checkpoint ID (from EasyLens CLI)
 - Hosted WebAR URL (`https://lens.snap.com/experience/...`), Snapchat unlock URL, and YouTube Shorts demo link (if recorded)
+
+### Phone-First Preview Rule (No Local Heavy Renders)
+- **NEVER** run heavy local real-time preview renders on the PC (such as local Playwright/Chromium video captures, local simulators, or local preview transcodes) unless the user explicitly asks for a short video file.
+- Whenever a Lens or Web Lens is built or updated, **automatically push the test build directly to the paired phone** (Snapchat signed into the same account as the EasyLens CLI):
+  - **Camera Lenses (after `lens build --watch --json`):**
+    ```bash
+    easylens lens push --conversation <CONVERSATION_ID> --json
+    ```
+  - **Web Lens Games (after `npm run zip`):**
+    ```bash
+    easylens lens push --zip ./<slug>.zip --name "<Name>" --json
+    # For subsequent edits in the same draft:
+    easylens lens push --zip ./<slug>.zip --conversation <CONVERSATION_ID> --json
+    ```
+- **Portfolio Gate:** Only add the Lens to the portfolio app (`lenses.json` and `app/src/data/data.tsx`) **when the user confirms `"yes it's perfect"` after testing on their phone and publishing the Lens in Snapchat**.
 
 ## 2. Web Lens Games Sync (`04-game-lenses/`)
 If the project is a Web Lens game:
@@ -80,8 +95,11 @@ tags: ["snapchat", "ar"]
 ```
 `blog/[slug].astro` automatically renders `data-blog-article` attributes so GA4 captures per-post views, full scroll views (`blog_full_view`), and average reading duration (`blog_read_duration`).
 
-## 5. Build, Verify & Push to `main`
-Always run before pushing:
+## 5. GitHub Push Policy (Ask Before Pushing)
+- **NEVER** run `git push` automatically. Ask the user if they want to push, or let the user tell you explicitly before committing/pushing (or push on their own).
+
+## 6. Build, Verify & Manual Push to `main` (Only When Approved)
+Always run `npm run build` inside `app/` first to verify zero errors before committing/pushing when the user instructs you to push:
 ```bash
 cd app
 npm run build
